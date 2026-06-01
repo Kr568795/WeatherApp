@@ -1,0 +1,193 @@
+<title>Weather App</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #6dd5ed, #2193b0);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.weather-app {
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 15px;
+    width: 350px;
+    text-align: center;
+}
+
+#search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#search-input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.weather-main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.loading, .error {
+    display: none;
+    margin-top: 10px;
+}
+
+.error {
+    color: #ff6b6b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="weather-app">
+    <h1>Weather App</h1>
+
+    <form id="search-form">
+        <input type="text" id="search-input" placeholder="Enter city..." required>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="loading">Loading...</div>
+    <div class="error">City not found!</div>
+
+    <div class="weather-info">
+        <h2 id="city-name"></h2>
+
+        <div class="weather-main">
+            <i id="weather-icon" class="fa-solid fa-sun"></i>
+            <p id="temperature"></p>
+        </div>
+
+        <p id="weather-condition"></p>
+
+        <p id="wind"></p>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById("search-form");
+const input = document.getElementById("search-input");
+
+const cityNameEl = document.getElementById("city-name");
+const tempEl = document.getElementById("temperature");
+const conditionEl = document.getElementById("weather-condition");
+const windEl = document.getElementById("wind");
+const iconEl = document.getElementById("weather-icon");
+
+const loadingEl = document.querySelector(".loading");
+const errorEl = document.querySelector(".error");
+
+form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const city = input.value.trim();
+    if (city) {
+        fetchWeather(city);
+    }
+});
+
+async function fetchWeather(city) {
+    try {
+        showLoading();
+
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}`);
+        const geoData = await geoRes.json();
+
+        if (!geoData.results) {
+            throw new Error("City not found");
+        }
+
+        const { latitude, longitude, name } = geoData.results[0];
+
+        const weatherRes = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`
+        );
+
+        const weatherData = await weatherRes.json();
+
+        displayWeather(name, weatherData.current_weather);
+
+        hideLoading();
+    } catch (err) {
+        showError();
+        hideLoading();
+    }
+}
+
+function displayWeather(city, data) {
+    cityNameEl.textContent = city;
+    tempEl.textContent = data.temperature + "°C";
+    windEl.textContent = "Wind: " + data.windspeed + " km/h";
+
+    conditionEl.textContent = getWeatherCondition(data.weathercode);
+    iconEl.className = getWeatherIcon(data.weathercode);
+}
+
+function getWeatherCondition(code) {
+    const conditions = {
+        0: "Clear sky",
+        1: "Mainly clear",
+        2: "Cloudy",
+        3: "Overcast",
+        61: "Rain",
+        71: "Snow"
+    };
+    return conditions[code] || "Unknown";
+}
+
+function getWeatherIcon(code) {
+    const icons = {
+        0: "fa-solid fa-sun",
+        1: "fa-solid fa-cloud-sun",
+        2: "fa-solid fa-cloud",
+        3: "fa-solid fa-cloud",
+        61: "fa-solid fa-cloud-rain",
+        71: "fa-solid fa-snowflake"
+    };
+    return icons[code] || "fa-solid fa-cloud";
+}
+
+function showLoading() {
+    loadingEl.style.display = "block";
+    errorEl.style.display = "none";
+}
+
+function hideLoading() {
+    loadingEl.style.display = "none";
+}
+
+function showError() {
+    errorEl.style.display = "block";
+}
+</script>
+
+</body>
+</html>
+```
