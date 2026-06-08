@@ -1,193 +1,205 @@
-<title>Weather App</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #6dd5ed, #2193b0);
-    color: white;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-}
-
-.weather-app {
-    background: rgba(255,255,255,0.1);
-    padding: 30px;
-    border-radius: 15px;
-    width: 350px;
-    text-align: center;
-}
-
-#search-form {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-#search-input {
-    flex: 1;
-    padding: 10px;
-    border-radius: 8px;
-    border: none;
-}
-
-button {
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.weather-main {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    margin: 15px 0;
-}
-
-.loading, .error {
-    display: none;
-    margin-top: 10px;
-}
-
-.error {
-    color: #ff6b6b;
-}
-</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="weatherApp.css">
 </head>
-
 <body>
 
-<div class="weather-app">
-    <h1>Weather App</h1>
+    <div class="bg-scene" id="bg-scene">
+        <canvas id="particle-canvas"></canvas>
+        <div class="bg-overlay"></div>
+    </div>
 
-    <form id="search-form">
-        <input type="text" id="search-input" placeholder="Enter city..." required>
-        <button type="submit">Search</button>
-    </form>
+    <div class="app-wrapper">
 
-    <div class="loading">Loading...</div>
-    <div class="error">City not found!</div>
+        <header class="search-header">
+            <div class="brand">
+                <i class="fa-solid fa-cloud-sun-rain"></i>
+                <span>WeatherFlow</span>
+            </div>
+            <div class="search-bar">
+                <button class="icon-btn" id="location-btn" title="Use my location">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                </button>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                    <input type="text" id="search-input" placeholder="Search for a city…" autocomplete="off" spellcheck="false">
+                    <button class="clear-btn" id="clear-btn" title="Clear">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div class="autocomplete" id="autocomplete"></div>
+                </div>
+                <button class="unit-btn" id="unit-btn">°C</button>
+            </div>
+        </header>
 
-    <div class="weather-info">
-        <h2 id="city-name"></h2>
-
-        <div class="weather-main">
-            <i id="weather-icon" class="fa-solid fa-sun"></i>
-            <p id="temperature"></p>
+        <div class="loader-wrap" id="loader">
+            <div class="loader-ring">
+                <div></div><div></div><div></div><div></div>
+            </div>
+            <p>Fetching weather data…</p>
         </div>
 
-        <p id="weather-condition"></p>
+        <div class="error-banner" id="error-banner">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="error-text">City not found. Please try again.</span>
+        </div>
 
-        <p id="wind"></p>
+        <div class="empty-state" id="empty-state">
+            <div class="empty-icon-wrap">
+                <i class="fa-solid fa-cloud-sun fa-beat-fade"></i>
+            </div>
+            <h2>WeatherFlow</h2>
+            <p>Search for any city or use your current location to get live weather data and a 7-day forecast.</p>
+        </div>
+
+        <div class="weather-panel" id="weather-panel">
+
+            <div class="city-block">
+                <div class="city-left">
+                    <h1 id="city-name"></h1>
+                    <p id="country-region"></p>
+                    <p id="local-date"></p>
+                </div>
+                <div class="city-right">
+                    <div class="live-clock" id="live-clock"></div>
+                    <p id="is-day-label"></p>
+                </div>
+            </div>
+
+            <div class="temp-hero">
+                <div class="hero-icon-wrap">
+                    <i id="hero-icon" class="fa-solid fa-sun"></i>
+                </div>
+                <div class="hero-data">
+                    <div class="big-temp">
+                        <span id="temp-val">—</span><span class="deg-unit" id="deg-unit">°C</span>
+                    </div>
+                    <p id="condition-text" class="condition-text"></p>
+                    <p id="feels-like-text" class="sub-text"></p>
+                    <div class="hl-row">
+                        <span class="hl-chip high">
+                            <i class="fa-solid fa-caret-up"></i>
+                            <span id="temp-max">—</span>°
+                        </span>
+                        <span class="hl-chip low">
+                            <i class="fa-solid fa-caret-down"></i>
+                            <span id="temp-min">—</span>°
+                        </span>
+                        <span class="hl-chip rain">
+                            <i class="fa-solid fa-umbrella"></i>
+                            <span id="precip-prob">—</span>%
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" id="sc-humidity">
+                    <div class="stat-icon-wrap"><i class="fa-solid fa-droplet"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-val" id="s-humidity">—</span>
+                        <span class="stat-lbl">Humidity</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="sc-wind">
+                    <div class="stat-icon-wrap"><i class="fa-solid fa-wind"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-val" id="s-wind">—</span>
+                        <span class="stat-lbl">Wind Speed</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="sc-dir">
+                    <div class="stat-icon-wrap"><i class="fa-solid fa-compass"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-val" id="s-winddir">—</span>
+                        <span class="stat-lbl">Wind Dir.</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="sc-vis">
+                    <div class="stat-icon-wrap"><i class="fa-solid fa-eye"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-val" id="s-visibility">—</span>
+                        <span class="stat-lbl">Visibility</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="sc-uv">
+                    <div class="stat-icon-wrap"><i class="fa-regular fa-sun"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-val" id="s-uv">—</span>
+                        <span class="stat-lbl">UV Index</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="sc-pressure">
+                    <div class="stat-icon-wrap"><i class="fa-solid fa-gauge-high"></i></div>
+                    <div class="stat-body">
+                        <span class="stat-val" id="s-pressure">—</span>
+                        <span class="stat-lbl">Pressure</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sun-arc-card">
+                <div class="sun-endpoint">
+                    <i class="fa-solid fa-sun sunrise-clr"></i>
+                    <span class="sun-lbl">Sunrise</span>
+                    <span class="sun-time" id="sunrise-val">—</span>
+                </div>
+                <div class="arc-container">
+                    <svg viewBox="0 0 200 80" class="arc-svg">
+                        <defs>
+                            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1"/>
+                                <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M10,75 Q100,5 190,75" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="none"/>
+                        <path id="arc-progress" d="M10,75 Q100,5 190,75" fill="none" stroke="url(#arcGrad)" stroke-width="2.5" stroke-dasharray="220" stroke-dashoffset="220"/>
+                        <circle id="arc-sun-dot" cx="10" cy="75" r="5" fill="#fbbf24" filter="url(#glow)"/>
+                        <defs>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+                    </svg>
+                    <p id="daylight-label" class="daylight-label"></p>
+                </div>
+                <div class="sun-endpoint sun-right">
+                    <i class="fa-solid fa-moon sunset-clr"></i>
+                    <span class="sun-lbl">Sunset</span>
+                    <span class="sun-time" id="sunset-val">—</span>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <i class="fa-regular fa-clock"></i> Hourly Forecast
+                </div>
+                <div class="hourly-scroll">
+                    <div id="hourly-list" class="hourly-list"></div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-calendar-days"></i> 7-Day Forecast
+                </div>
+                <div id="daily-list" class="daily-list"></div>
+            </div>
+
+            <p id="update-time" class="update-time"></p>
+        </div>
+
     </div>
-</div>
 
-<script>
-const form = document.getElementById("search-form");
-const input = document.getElementById("search-input");
-
-const cityNameEl = document.getElementById("city-name");
-const tempEl = document.getElementById("temperature");
-const conditionEl = document.getElementById("weather-condition");
-const windEl = document.getElementById("wind");
-const iconEl = document.getElementById("weather-icon");
-
-const loadingEl = document.querySelector(".loading");
-const errorEl = document.querySelector(".error");
-
-form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const city = input.value.trim();
-    if (city) {
-        fetchWeather(city);
-    }
-});
-
-async function fetchWeather(city) {
-    try {
-        showLoading();
-
-        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}`);
-        const geoData = await geoRes.json();
-
-        if (!geoData.results) {
-            throw new Error("City not found");
-        }
-
-        const { latitude, longitude, name } = geoData.results[0];
-
-        const weatherRes = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`
-        );
-
-        const weatherData = await weatherRes.json();
-
-        displayWeather(name, weatherData.current_weather);
-
-        hideLoading();
-    } catch (err) {
-        showError();
-        hideLoading();
-    }
-}
-
-function displayWeather(city, data) {
-    cityNameEl.textContent = city;
-    tempEl.textContent = data.temperature + "°C";
-    windEl.textContent = "Wind: " + data.windspeed + " km/h";
-
-    conditionEl.textContent = getWeatherCondition(data.weathercode);
-    iconEl.className = getWeatherIcon(data.weathercode);
-}
-
-function getWeatherCondition(code) {
-    const conditions = {
-        0: "Clear sky",
-        1: "Mainly clear",
-        2: "Cloudy",
-        3: "Overcast",
-        61: "Rain",
-        71: "Snow"
-    };
-    return conditions[code] || "Unknown";
-}
-
-function getWeatherIcon(code) {
-    const icons = {
-        0: "fa-solid fa-sun",
-        1: "fa-solid fa-cloud-sun",
-        2: "fa-solid fa-cloud",
-        3: "fa-solid fa-cloud",
-        61: "fa-solid fa-cloud-rain",
-        71: "fa-solid fa-snowflake"
-    };
-    return icons[code] || "fa-solid fa-cloud";
-}
-
-function showLoading() {
-    loadingEl.style.display = "block";
-    errorEl.style.display = "none";
-}
-
-function hideLoading() {
-    loadingEl.style.display = "none";
-}
-
-function showError() {
-    errorEl.style.display = "block";
-}
-</script>
-
+    <script src="weatherApp.js"></script>
 </body>
 </html>
-```
